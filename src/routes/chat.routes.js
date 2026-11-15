@@ -1,8 +1,9 @@
 import express from "express";
-import { chatController } from "#src/controllers/chat.controller.js";
+import { streamChatController } from "#src/controllers/chat.controller.js";
 
 const router = express.Router();
 
-router.post("/chat", chatController);
+
+router.post("/chat", streamChatController);
 
 export default router;

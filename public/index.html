@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Gemini Chat • Streaming</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b0f16; --panel:#111824; --panel2:#182232; --line:#283244; --text:#f3f6fb; --muted:#9faec2; --accent:#79a7ff; --accent2:#598af6; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(ellipse at 30% 0%,#142037 0%,var(--bg) 60%); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif; }
+    button,textarea { font:inherit; }
+    button { cursor:pointer; }
+
+    .app {
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        width: min(100%, 960px);
+        margin: 0 auto;
+        overflow: hidden;
+        }
+
+    main {
+        flex: 1;
+        width: 100%;
+        padding: 28px 24px 24px;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+    header { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; border-bottom:1px solid var(--line); background:#0e1520dd; backdrop-filter:blur(14px); position:sticky; top:0; z-index:2; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:39px;height:39px;border-radius:13px; display:grid;place-items:center; background:linear-gradient(145deg,#7bb2ff,#805aff); color:#0d1020; font-size:21px; font-weight:800; box-shadow:0 6px 20px #5d77ff33; }
+    h1 { font-size:16px; margin:0 0 2px; letter-spacing:-.025em; }
+    .subtitle { color:var(--muted); font-size:12px; }
+    .ghost { padding:9px 13px; color:#cdd6e6; border:1px solid var(--line); background:#192231; border-radius:11px; }
+    .ghost:hover { background:#263349; }
+
+    .welcome { text-align:center; max-width:560px; margin:clamp(50px,12vh,140px) auto 40px; }
+    .welcome .mark { font-size:40px; margin-bottom:15px; }
+    .welcome h2 { font-size:clamp(24px,4vw,34px); letter-spacing:-.05em; margin:0 0 12px; }
+    .welcome p { margin:0; line-height:1.6; color:var(--muted); }
+    .messages { display:flex; flex-direction:column; gap:24px; }
+    .message { display:flex; align-items:flex-start; gap:12px; max-width:100%; }
+    .message.user { flex-direction:row-reverse; }
+    .avatar { flex:none; width:32px; height:32px; border-radius:10px; background:#2a3750; display:grid;place-items:center; font-size:14px; font-weight:700; }
+    .user .avatar { background:#335dba; }
+    .bubble { max-width:min(86%,720px); padding:14px 17px; line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere; border-radius:17px; background:var(--panel); border:1px solid var(--line); font-size:14.5px; }
+    .user .bubble { background:#21427e; border-color:#355997; border-top-right-radius:5px; }
+    .assistant .bubble { border-top-left-radius:5px; }
+    .streaming .bubble::after { content:'▍'; display:inline; animation:blink 1s steps(1) infinite; color:var(--accent); }
+    @keyframes blink { 50% { opacity:0; } }
+    .composer-wrap { border-top:1px solid var(--line); background:#0e1520f5; padding:16px 24px 18px; position:sticky; bottom:0; }
+    .composer { display:flex; align-items:end; gap:10px; padding:10px; background:#172130; border:1px solid #36445b; border-radius:18px; box-shadow:0 8px 32px #0005; }
+    textarea { border:0; outline:0; resize:none; background:transparent; color:var(--text); padding:9px 10px; flex:1; min-height:44px; max-height:160px; line-height:1.5; font-size:15px; }
+    textarea::placeholder { color:#8e9cb0; }
+    .send { width:44px; height:44px; border:none; flex:none; border-radius:12px; background:var(--accent2); color:white; font-size:21px; }
+    .send:disabled { opacity:.45; cursor:not-allowed; }
+    .send:not(:disabled):hover { background:#79a7ff; }
+    .foot { display:flex; align-items:center; justify-content:space-between; margin:9px 3px 0; font-size:11px; color:#8999b0; gap:12px; }
+    .status { display:flex; align-items:center; gap:7px; }
+    .dot { background:#4acf9b; width:7px; height:7px; border-radius:50%; }
+    .dot.busy { background:#ffcf77; }
+    @media(max-width:600px) { header { padding:13px 15px; } main { padding:20px 13px; } .composer-wrap { padding:12px 12px 14px; } .bubble { max-width:calc(100% - 44px); padding:11px 13px; } .welcome { margin:70px auto 30px; } .foot .hint { display:none; } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">✦</div><div><h1>Gemini Chat</h1><div class="subtitle">Streaming • remembers this conversation</div></div></div>
+    <button class="ghost" id="newChat" type="button" title="Start a new conversation">＋ New chat</button>
+  </header>
+  <main id="scroller">
+    <section class="welcome" id="welcome"><div class="mark">✦</div><h2>What can I help you with?</h2><p>Ask a question, work through a coding problem, or brainstorm your next idea. Messages appear as Gemini generates them.</p></section>
+    <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+  </main>
+  <div class="composer-wrap">
+    <form class="composer" id="chatForm">
+      <textarea id="prompt" rows="1" placeholder="Message Gemini…" aria-label="Your message" required></textarea>
+      <button class="send" id="send" type="submit" aria-label="Send message">↑</button>
+    </form>
+    <div class="foot"><span class="status"><span class="dot" id="dot"></span><span id="status">Ready</span></span><span class="hint">Enter to send · Shift + Enter for a new line</span></div>
+  </div>
+</div>
+<script>
+(() => {
+  const API_URL = '/api/chat/';
+  const CHAT_KEY = 'gemini-stream-chat-id';
+  const MESSAGES_KEY = 'gemini-stream-messages';
+  const MAX_SAVED_MESSAGES = 100;
+
+  const $ = (id) => document.getElementById(id);
+  const form = $('chatForm');
+  const prompt = $('prompt');
+  const send = $('send');
+  const messages = $('messages');
+  const welcome = $('welcome');
+  const scroller = $('scroller');
+  const status = $('status');
+  const dot = $('dot');
+
+  // sessionStorage retains the chat ID and visible messages on refresh in this tab.
+  // The backend uses chatId to look up the real Gemini conversation history.
+  let chatId = sessionStorage.getItem(CHAT_KEY) || crypto.randomUUID();
+  sessionStorage.setItem(CHAT_KEY, chatId);
+  let saved = [];
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(MESSAGES_KEY) || '[]');
+    if (Array.isArray(stored)) saved = stored.filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string');
+  } catch { /* Ignore corrupt session cache. */ }
+
+  function setBusy(isBusy) {
+    send.disabled = isBusy;
+    prompt.disabled = isBusy;
+    $('newChat').disabled = isBusy;
+    status.textContent = isBusy ? 'Gemini is responding…' : 'Ready';
+    dot.classList.toggle('busy', isBusy);
+  }
+
+  function scrollBottom() { scroller.scrollTop = scroller.scrollHeight; }
+
+  function appendMessage(role, text) {
+    welcome.hidden = true;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'message ' + (role === 'user' ? 'user' : 'assistant');
+    const avatar = document.createElement('span');
+    avatar.className = 'avatar';
+    avatar.textContent = role === 'user' ? 'U' : '✦';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text; // Secure: never interpret model output as HTML.
+    wrapper.append(avatar, bubble);
+    messages.appendChild(wrapper);
+    scrollBottom();
+    // bubble.scrollTop = bubble.scrollHeight; // Keep the latest text visible while streaming.
+    return { wrapper, bubble };
+  }
+
+  function save(role, text) {
+    saved.push({role, text});
+    saved = saved.slice(-MAX_SAVED_MESSAGES);
+    try { sessionStorage.setItem(MESSAGES_KEY, JSON.stringify(saved)); }
+    catch { /* UI cache is optional if storage limit is reached. */ }
+  }
+
+  for (const msg of saved) appendMessage(msg.role, msg.text);
+  if (saved.length === 0) welcome.hidden = false;
+
+  $('newChat').addEventListener('click', () => {
+    chatId = crypto.randomUUID();
+    sessionStorage.setItem(CHAT_KEY, chatId);
+    sessionStorage.removeItem(MESSAGES_KEY);
+    saved = [];
+    messages.replaceChildren();
+    welcome.hidden = false;
+    prompt.focus();
+  });
+
+  prompt.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  prompt.addEventListener('input', () => {
+    prompt.style.height = 'auto';
+    prompt.style.height = Math.min(prompt.scrollHeight, 160) + 'px';
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (send.disabled) return;
+    const text = prompt.value.trim();
+    if (!text) return;
+
+    appendMessage('user', text);
+    save('user', text);
+    prompt.value = '';
+    prompt.style.height = 'auto';
+    const assistant = appendMessage('assistant', '');
+    assistant.wrapper.classList.add('streaming');
+    setBusy(true);
+    let answer = '';
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId, message: text })
+      });
+      if (!response.ok) {
+        const detail = await response.text().catch(() => '');
+        throw new Error(`HTTP ${response.status}${detail ? ': ' + detail.slice(0, 150) : ''}`);
+      }
+      if (!response.body) throw new Error('Streaming is unavailable in this browser.');
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        answer += decoder.decode(value, { stream: true });
+        assistant.bubble.textContent = answer;
+        scrollBottom();
+      }
+      answer += decoder.decode();
+      assistant.bubble.textContent = answer || '(Empty response)';
+      // A backend that streams partial text followed by a failure notice cannot
+      // reliably commit the conversation history. Keep the notice visible.
+      if (answer.includes('[Response interrupted]')) {
+        status.textContent = 'Response interrupted';
+      }
+      save('assistant', assistant.bubble.textContent);
+    } catch (error) {
+      assistant.bubble.textContent = answer + '\n⚠ ' + error.message;
+      // Do not store a transport error as an AI reply.
+      // The last user message is still in the UI cache, but the backend may not have saved it.
+      status.textContent = 'Request failed';
+    } finally {
+      assistant.wrapper.classList.remove('streaming');
+      setBusy(false);
+      prompt.focus();
+      scrollBottom();
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,28 +1,61 @@
-import { generateAIResponse } from "#src/services/gemini.services.js";
+import {
+  generateAIStream,
+  saveAIResponse,
+} from "#src/services/gemini.services.js";
 
-export async function chatController(req, res) {
+export async function streamChatController(req, res) {
+  const { chatId, message } = req.body;
+
+  if (!chatId || typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({
+      error: "chatId and message are required",
+    });
+  }
+
+  let fullResponse = "";
+
   try {
-    const { message } = req.body;
-    console.log("Received message:", message);
-    if (!message) {
-      return res.status(400).json({
-        success: false,
-        message: "Message is required",
+    const { stream, history } = await generateAIStream(chatId, message);
+
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("X-Accel-Buffering", "no");
+    res.flushHeaders();
+    let chunkNumber = 0;
+    for await (const chunk of stream) {
+      const text = chunk.text || "";
+
+      chunkNumber++;
+      console.log({
+        chunk: chunkNumber,
+        time: new Date().toISOString(),
+        characters: text.length,
+      });
+      if (!text) continue;
+
+      fullResponse += text;
+
+      if (!res.destroyed) {
+        res.write(text);
+      }
+    }
+
+    saveAIResponse(chatId, history, fullResponse);
+
+    if (!res.destroyed) {
+      res.end();
+    }
+  } catch (error) {
+    console.error("Stream error:", error);
+
+    if (!res.headersSent) {
+      return res.status(500).json({
+        error: "Failed to generate response",
       });
     }
 
-    const reply = await generateAIResponse(message);
-
-    return res.status(200).json({
-      success: true,
-      reply,
-    });
-  } catch (error) {
-    console.error("Chat error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Something went wrong",
-    });
+    if (!res.destroyed) {
+      res.end("\n\n[Response interrupted]");
+    }
   }
 }
