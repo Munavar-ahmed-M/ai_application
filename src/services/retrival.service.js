@@ -1,44 +1,75 @@
 import { generateEmbedding } from "#src/services/embedding.service.js";
 import { index } from "#src/config/pinecone.js";
+import { keywordSearch } from "#src/services/bm25.service.js";
+import { reciprocalRankFusion } from "#src/services/fusion.service.js";
+
 import "dotenv/config";
 
 const THRESHOLD = Number(process.env.SIMILARITY_THRESHOLD ?? 0.6);
 
-const TOP_K = Number(process.env.RETRIEVAL_TOP_K ?? 5);
+const SEMANTIC_TOP_K = Number(process.env.SEMANTIC_TOP_K ?? 10);
 
-export async function retrieveContext(question) {
-  // 1. Generate query embedding
+const KEYWORD_TOP_K = Number(process.env.KEYWORD_TOP_K ?? 10);
+
+const FINAL_TOP_K = Number(process.env.RETRIEVAL_TOP_K ?? 5);
+
+// 1. Semantic search
+export async function semanticSearch(question) {
   const embedding = await generateEmbedding(question, true);
 
-  // 2. Search Pinecone
   const response = await index.query({
     vector: embedding,
-    topK: TOP_K,
+    topK: SEMANTIC_TOP_K,
     includeMetadata: true,
     includeValues: false,
   });
 
   const matches = response.matches ?? [];
 
-  // 3. Filter irrelevant chunks
-  const filteredMatches = matches.filter(
-    (match) =>
-      match.score >= THRESHOLD &&
-      typeof match.metadata?.text === "string" &&
-      match.metadata.text.trim(),
+  return matches
+    .filter(
+      (match) =>
+        match.score >= THRESHOLD &&
+        typeof match.metadata?.text === "string" &&
+        match.metadata.text.trim(),
+    )
+    .map((match) => ({
+      id: match.id,
+      score: match.score,
+      text: match.metadata.text,
+      source: match.metadata.source,
+      page: match.metadata.page,
+    }))
+    .sort((a, b) => b.score - a.score);
+}
+
+// 2. Hybrid search
+export async function retrieveContext(question) {
+  const [semanticResults, keywordResults] = await Promise.all([
+    semanticSearch(question),
+    keywordSearch(question, KEYWORD_TOP_K),
+  ]);
+
+  // 3. Combine results
+  const finalResults = reciprocalRankFusion(
+    semanticResults,
+    keywordResults,
+    FINAL_TOP_K,
   );
 
-  // 4. Display retrieval statistics
-  console.log("Total retrieved:", matches.length);
-  console.log("Accepted:", filteredMatches.length);
-  console.log("Rejected:", matches.length - filteredMatches.length);
+  console.log("Semantic matches:", semanticResults.length);
+  console.log("Keyword matches:", keywordResults.length);
+  console.log("Final matches:", finalResults.length);
 
-  // 5. Return relevant chunks
-  return filteredMatches.map((match) => ({
-    id: match.id,
-    score: match.score,
-    text: match.metadata.text,
-    source: match.metadata.source,
-    page: match.metadata.page,
-  }));
+  console.table(
+    finalResults.map((chunk) => ({
+      source: chunk.source,
+      page: chunk.page,
+      semantic: chunk.semanticScore,
+      bm25: chunk.bm25Score,
+      fusion: chunk.fusionScore,
+    })),
+  );
+
+  return finalResults;
 }

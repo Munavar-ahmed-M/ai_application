@@ -64,9 +64,12 @@ export async function chatController(req, res) {
         answer = await generateResponse(question, context, history);
 
         sources = chunks.map((chunk) => ({
+          id: chunk.id,
           source: chunk.source,
           page: chunk.page,
-          score: chunk.score,
+          semanticScore: chunk.semanticScore,
+          bm25Score: chunk.bm25Score,
+          fusionScore: chunk.fusionScore,
         }));
 
         break;
