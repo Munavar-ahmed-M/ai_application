@@ -1,0 +1,970 @@
+[
+  {
+    "id": "01-1",
+    "question": "A personalized mug was confirmed at 10 AM; production began at 10:45 AM. The customer requests cancellation at 11 AM. What is the policy outcome?",
+    "expected_answer": "Not eligible: production began before the two-hour window ended.",
+    "source_documents": [
+      "01_order_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "ORD-01",
+      "ORD-02",
+      "ORD-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "01-2",
+    "question": "A stocked order is confirmed at 2 PM and enters packing at 2:20 PM. The address change is requested at 2:35 PM. What is the policy outcome?",
+    "expected_answer": "Address change is not eligible because packing has begun, despite being within 60 minutes.",
+    "source_documents": [
+      "01_order_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "ORD-01",
+      "ORD-02",
+      "ORD-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "01-3",
+    "question": "A prepaid order contains two items; one becomes unavailable before shipping. What is the policy outcome?",
+    "expected_answer": "Cancel and refund the unavailable item’s allocated paid amount. The other item may continue.",
+    "source_documents": [
+      "01_order_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "ORD-01",
+      "ORD-02",
+      "ORD-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "02-1",
+    "question": "An item costs INR 1,099, and an item discount reduces it to INR 949. What is the policy outcome?",
+    "expected_answer": "Standard shipping is INR 79 in a non-remote area; the discounted merchandise is below INR 999.",
+    "source_documents": [
+      "02_shipping_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SHP-01",
+      "SHP-02",
+      "SHP-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "02-2",
+    "question": "A remote-area order has INR 1,200 in eligible merchandise. What is the policy outcome?",
+    "expected_answer": "Standard shipping is free, but the INR 149 remote surcharge remains payable.",
+    "source_documents": [
+      "02_shipping_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SHP-01",
+      "SHP-02",
+      "SHP-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "02-3",
+    "question": "A HarborPlus member places a supported metro express order of INR 500. What is the policy outcome?",
+    "expected_answer": "Express costs INR 199; the member benefit applies only to eligible standard shipping.",
+    "source_documents": [
+      "02_shipping_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SHP-01",
+      "SHP-02",
+      "SHP-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "03-1",
+    "question": "Tracking shows delivered on Monday at 10 AM, but the package is missing. A report is made Wednesday at 9 AM. What is the policy outcome?",
+    "expected_answer": "Within 48 hours; a missing-parcel investigation can be opened.",
+    "source_documents": [
+      "03_delivery_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "DEL-01",
+      "DEL-02",
+      "DEL-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "03-2",
+    "question": "A customer discovers a wrong item 80 hours after delivery. What is the policy outcome?",
+    "expected_answer": "Outside the DEL-02 reporting window; the policy does not guarantee approval under that rule.",
+    "source_documents": [
+      "03_delivery_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "DEL-01",
+      "DEL-02",
+      "DEL-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "03-3",
+    "question": "A paid express shipment arrives late because of a courier sorting error; the customer requests a fee refund four days later. What is the policy outcome?",
+    "expected_answer": "Eligible for refund of the express fee, subject to verification.",
+    "source_documents": [
+      "03_delivery_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "DEL-01",
+      "DEL-02",
+      "DEL-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "04-1",
+    "question": "Unused shoes arrive on 1 December; the return is requested on 31 December. What is the policy outcome?",
+    "expected_answer": "Day 30, within the standard window if all other conditions are met.",
+    "source_documents": [
+      "04_return_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "RET-01",
+      "RET-02",
+      "RET-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "04-2",
+    "question": "Headphones are opened on day 2; the customer simply dislikes the sound. What is the policy outcome?",
+    "expected_answer": "Not eligible for ordinary change-of-mind return because the factory seal was opened.",
+    "source_documents": [
+      "04_return_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "RET-01",
+      "RET-02",
+      "RET-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "04-3",
+    "question": "Two eligible shirts are included in one authorized change-of-mind pickup request. What is the policy outcome?",
+    "expected_answer": "The pickup deduction is INR 99 for the request, not INR 198.",
+    "source_documents": [
+      "04_return_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "RET-01",
+      "RET-02",
+      "RET-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "05-1",
+    "question": "A customer paid INR 1,200 for merchandise and INR 79 original shipping, then requests ordinary store return pickup. What is the policy outcome?",
+    "expected_answer": "Refund INR 1,101: INR 1,200 minus INR 99. Original shipping is excluded.",
+    "source_documents": [
+      "05_refund_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "REF-01",
+      "REF-02",
+      "REF-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "05-2",
+    "question": "Two items cost INR 600 and INR 400 before a shared INR 100 discount. The INR 600 item is self-shipped for change of mind. What is the policy outcome?",
+    "expected_answer": "Its allocated discount is INR 60, so the merchandise refund is INR 540; no store pickup deduction.",
+    "source_documents": [
+      "05_refund_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "REF-01",
+      "REF-02",
+      "REF-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "05-3",
+    "question": "An approved INR 1,000 refund originally used INR 600 UPI and INR 400 gift card, with no further deductions. What is the policy outcome?",
+    "expected_answer": "INR 600 to UPI in 2-5 business days after initiation; INR 400 to the gift card within 24 hours.",
+    "source_documents": [
+      "05_refund_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "REF-01",
+      "REF-02",
+      "REF-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "06-1",
+    "question": "A shoe size exchange is requested on day 12 for the same model and this is the first request. What is the policy outcome?",
+    "expected_answer": "One free exchange if the requested size is in stock.",
+    "source_documents": [
+      "06_exchange_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "EXC-01",
+      "EXC-02",
+      "EXC-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "06-2",
+    "question": "The customer requests another size change for the same line after one free exchange. What is the policy outcome?",
+    "expected_answer": "Treat as change-of-mind return under RET-01 and RET-03; eligibility must be checked.",
+    "source_documents": [
+      "06_exchange_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "EXC-01",
+      "EXC-02",
+      "EXC-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "06-3",
+    "question": "A wrong color was shipped and reported 48 hours after delivery. What is the policy outcome?",
+    "expected_answer": "Eligible for a no-charge wrong-item replacement after approval; this is not a voluntary color exchange.",
+    "source_documents": [
+      "06_exchange_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "EXC-01",
+      "EXC-02",
+      "EXC-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "07-1",
+    "question": "A COD-eligible order has a discounted merchandise subtotal of INR 300. What is the policy outcome?",
+    "expected_answer": "The lower threshold is inclusive; COD is possible in a supported postal code with INR 49 COD fee.",
+    "source_documents": [
+      "07_payment_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PAY-01",
+      "PAY-02",
+      "PAY-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "07-2",
+    "question": "A personalized item costs INR 2,000. What is the policy outcome?",
+    "expected_answer": "COD is not available for personalized items even though the subtotal is within the threshold.",
+    "source_documents": [
+      "07_payment_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PAY-01",
+      "PAY-02",
+      "PAY-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "07-3",
+    "question": "A confirmed order was charged twice on a card. What is the policy outcome?",
+    "expected_answer": "After verification, duplicate refund initiation occurs within two business days; card settlement takes another 5-10 business days.",
+    "source_documents": [
+      "07_payment_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PAY-01",
+      "PAY-02",
+      "PAY-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "08-1",
+    "question": "A customer has two valid promotional codes and one gift card. What is the policy outcome?",
+    "expected_answer": "Only one code can be applied; the gift card may fund the resulting eligible purchase.",
+    "source_documents": [
+      "08_discount_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRO-01"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "08-2",
+    "question": "A coupon expires on 10 December at 11:59 PM IST and is entered at 12:01 AM on 11 December. What is the policy outcome?",
+    "expected_answer": "The coupon is expired and will not be reissued.",
+    "source_documents": [
+      "08_discount_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRO-01"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "08-3",
+    "question": "Two eligible items are priced INR 800 and INR 200, with a shared INR 100 discount. What is the policy outcome?",
+    "expected_answer": "Allocated discounts are INR 80 and INR 20 respectively; refund calculations use the discounted amounts.",
+    "source_documents": [
+      "08_discount_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRO-01"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "09-1",
+    "question": "A gift card with INR 1,000 available is used for an INR 650 eligible order. What is the policy outcome?",
+    "expected_answer": "INR 350 remains available until the original expiry date.",
+    "source_documents": [
+      "09_gift_card_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRO-02"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "09-2",
+    "question": "A customer wants to buy a new INR 500 gift card using an existing gift card. What is the policy outcome?",
+    "expected_answer": "Not permitted.",
+    "source_documents": [
+      "09_gift_card_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRO-02"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "09-3",
+    "question": "A refundable order was paid INR 300 by gift card and INR 700 by UPI. What is the policy outcome?",
+    "expected_answer": "For a full INR 1,000 approved refund with no deductions, INR 300 returns to the original gift card and INR 700 to UPI.",
+    "source_documents": [
+      "09_gift_card_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRO-02"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "10-1",
+    "question": "Eligible net spend is INR 1,249 and the order is not returned. What is the policy outcome?",
+    "expected_answer": "12 points credited 30 calendar days after delivery.",
+    "source_documents": [
+      "10_loyalty_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRO-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "10-2",
+    "question": "A customer has 250 available points and eligible merchandise subtotal INR 800. What is the policy outcome?",
+    "expected_answer": "At most 160 points (INR 160) can be redeemed because of the 20% cap.",
+    "source_documents": [
+      "10_loyalty_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRO-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "10-3",
+    "question": "A member has only 99 available points. What is the policy outcome?",
+    "expected_answer": "Cannot redeem yet: the minimum is 100 points.",
+    "source_documents": [
+      "10_loyalty_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRO-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "11-1",
+    "question": "Opened headphones stop working on day five due to a confirmed manufacturing defect. What is the policy outcome?",
+    "expected_answer": "Free replacement under WAR-01 after verification, despite the opened packaging.",
+    "source_documents": [
+      "11_warranty_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "WAR-01",
+      "WAR-02",
+      "WAR-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "11-2",
+    "question": "A phone is damaged by liquid exposure within the default 12-month period. What is the policy outcome?",
+    "expected_answer": "Excluded from the limited warranty under WAR-02.",
+    "source_documents": [
+      "11_warranty_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "WAR-01",
+      "WAR-02",
+      "WAR-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "11-3",
+    "question": "A furniture joint fails due to a verified manufacturing defect four months after delivery. What is the policy outcome?",
+    "expected_answer": "Within the six-month warranty; free repair or replacement, or approved refund if neither is available.",
+    "source_documents": [
+      "11_warranty_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "WAR-01",
+      "WAR-02",
+      "WAR-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "12-1",
+    "question": "An account deletion request is verified today. The customer asks whether invoices disappear in 30 days. What is the policy outcome?",
+    "expected_answer": "No. Profile data is deleted or anonymized within 30 calendar days, but transaction and invoice records are retained eight years.",
+    "source_documents": [
+      "12_privacy_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRI-01",
+      "PRI-02",
+      "PRI-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "12-2",
+    "question": "A customer unsubscribes while a parcel is in transit. What is the policy outcome?",
+    "expected_answer": "Marketing opt-out takes effect within five business days, but active-order transactional updates continue.",
+    "source_documents": [
+      "12_privacy_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRI-01",
+      "PRI-02",
+      "PRI-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "12-3",
+    "question": "A support ticket was closed six months ago. What is the policy outcome?",
+    "expected_answer": "It is within the 24-month post-closure retention period.",
+    "source_documents": [
+      "12_privacy_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRI-01",
+      "PRI-02",
+      "PRI-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "13-1",
+    "question": "A reset link was issued at 10:00 AM and first used at 10:10 AM. The user tries again at 10:12 AM. What is the policy outcome?",
+    "expected_answer": "The second use fails because the link is single-use.",
+    "source_documents": [
+      "13_security_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRI-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "13-2",
+    "question": "A purported support agent asks for a card CVV to investigate an order. What is the policy outcome?",
+    "expected_answer": "Do not share it; this request is inconsistent with the account protection policy.",
+    "source_documents": [
+      "13_security_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRI-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "13-3",
+    "question": "A customer opens a bank chargeback and asks the store to issue a second refund. What is the policy outcome?",
+    "expected_answer": "The store refund may be held until the payment dispute is resolved.",
+    "source_documents": [
+      "13_security_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "PRI-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "14-1",
+    "question": "An initial email receives a reply within one business day but the complaint remains unresolved. What is the policy outcome?",
+    "expected_answer": "The response target is met; the customer may escalate after three business days from ticket creation.",
+    "source_documents": [
+      "14_customer_support_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SUP-01",
+      "SUP-02",
+      "SUP-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "14-2",
+    "question": "A complaint is escalated while a courier investigation is still pending. What is the policy outcome?",
+    "expected_answer": "The normal 10-business-day final resolution target has a third-party investigation exception.",
+    "source_documents": [
+      "14_customer_support_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SUP-01",
+      "SUP-02",
+      "SUP-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "14-3",
+    "question": "A customer asks if live chat is open Sunday at 2 PM IST. What is the policy outcome?",
+    "expected_answer": "No, the published operating days are Monday through Saturday excluding public holidays.",
+    "source_documents": [
+      "14_customer_support_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SUP-01",
+      "SUP-02",
+      "SUP-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "15-1",
+    "question": "A preorder promised dispatch on 1 December and remains undispatched on 16 December. What is the policy outcome?",
+    "expected_answer": "The delay is 15 calendar days, more than 14; the customer may keep or cancel it, without automatic compensation.",
+    "source_documents": [
+      "15_preorder_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SPC-01"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "15-2",
+    "question": "A prepaid preorder is cancelled two days before its expected dispatch date. What is the policy outcome?",
+    "expected_answer": "Eligible for a full refund of the allocated preorder payment.",
+    "source_documents": [
+      "15_preorder_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SPC-01"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "15-3",
+    "question": "A customer cancels a UPI-paid preorder before dispatch. What is the policy outcome?",
+    "expected_answer": "Refund initiated within two business days of cancellation, then UPI settlement in 2-5 business days.",
+    "source_documents": [
+      "15_preorder_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SPC-01"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "16-1",
+    "question": "A customer requests their first link reset 20 calendar days after purchase. What is the policy outcome?",
+    "expected_answer": "Eligible for one free reset within the 30-day request window.",
+    "source_documents": [
+      "16_digital_product_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SPC-02"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "16-2",
+    "question": "A digital guide link was delivered, but the customer changed their mind without downloading it. What is the policy outcome?",
+    "expected_answer": "Not returnable after access is delivered.",
+    "source_documents": [
+      "16_digital_product_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SPC-02"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "16-3",
+    "question": "A verified file-access error remains unresolved after three business days of troubleshooting. What is the policy outcome?",
+    "expected_answer": "Qualifies for a refund under SPC-02.",
+    "source_documents": [
+      "16_digital_product_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SPC-02"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "17-1",
+    "question": "A new member paid INR 149, requests a refund on day four and has not used any benefit. What is the policy outcome?",
+    "expected_answer": "Eligible for refund of the initial membership fee.",
+    "source_documents": [
+      "17_subscription_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SPC-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "17-2",
+    "question": "A new member requests a refund on day three after using free standard delivery. What is the policy outcome?",
+    "expected_answer": "Not eligible; a membership benefit was used.",
+    "source_documents": [
+      "17_subscription_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SPC-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "17-3",
+    "question": "An annual member places an eligible remote-area standard order of INR 400. What is the policy outcome?",
+    "expected_answer": "Standard fee waived, but the INR 149 remote-area surcharge remains.",
+    "source_documents": [
+      "17_subscription_policy.pdf"
+    ],
+    "source_pages": [
+      2
+    ],
+    "policy_ids": [
+      "SPC-03"
+    ],
+    "type": "worked_example_retrieval"
+  },
+  {
+    "id": "X-01",
+    "type": "cross_document",
+    "question": "I paid INR 850 for a non-remote standard delivery order, used a INR 100 coupon before checkout, and later returned the unused goods using store pickup. Assume INR 850 is the final paid merchandise amount. How much shipping did I pay and what is my refund?",
+    "expected_answer": "INR 79 standard shipping; INR 751 merchandise refund after INR 99 pickup deduction. Original shipping is excluded.",
+    "source_documents": [
+      "02_shipping_policy.pdf",
+      "04_return_policy.pdf",
+      "05_refund_policy.pdf"
+    ],
+    "policy_ids": [
+      "SHP-01",
+      "RET-03",
+      "REF-03"
+    ]
+  },
+  {
+    "id": "X-02",
+    "type": "cross_document",
+    "question": "My HarborPlus membership is active. What will a supported metro express shipment cost, and can I reclaim the fee if a courier error makes it late?",
+    "expected_answer": "INR 199. Request the express fee refund within 7 calendar days of delivery if it arrived after the promised date due to store or courier error.",
+    "source_documents": [
+      "02_shipping_policy.pdf",
+      "03_delivery_policy.pdf",
+      "17_subscription_policy.pdf"
+    ],
+    "policy_ids": [
+      "SHP-01",
+      "DEL-03",
+      "SPC-03"
+    ]
+  },
+  {
+    "id": "X-03",
+    "type": "cross_document",
+    "question": "I want to exchange unused shoes on day 22. Can I still send them back, and what will pickup cost?",
+    "expected_answer": "The 15-day exchange window has expired; eligible unused shoes can be returned within 30 calendar days, with INR 99 store pickup deduction for change of mind.",
+    "source_documents": [
+      "04_return_policy.pdf",
+      "06_exchange_policy.pdf"
+    ],
+    "policy_ids": [
+      "EXC-01",
+      "RET-01",
+      "RET-03"
+    ]
+  },
+  {
+    "id": "X-04",
+    "type": "cross_document",
+    "question": "I purchased a personalized item with UPI. I cancelled before production and within 2 hours. How long until the money reaches my account?",
+    "expected_answer": "Refund initiation within 2 business days of cancellation, then UPI settlement within 2-5 business days.",
+    "source_documents": [
+      "01_order_policy.pdf",
+      "05_refund_policy.pdf"
+    ],
+    "policy_ids": [
+      "ORD-02",
+      "REF-01",
+      "REF-02"
+    ]
+  },
+  {
+    "id": "X-05",
+    "type": "cross_document",
+    "question": "I ordered digital content and paid by card, but access fails and support verifies the failure cannot be fixed within 3 business days. What remedy and settlement window apply?",
+    "expected_answer": "A refund is available; card settlement takes 5-10 business days after initiation.",
+    "source_documents": [
+      "05_refund_policy.pdf",
+      "16_digital_product_policy.pdf"
+    ],
+    "policy_ids": [
+      "SPC-02",
+      "REF-02"
+    ]
+  },
+  {
+    "id": "X-06",
+    "type": "cross_document",
+    "question": "Can I get cash on delivery for an INR 750 gift card, and will buying it earn loyalty points?",
+    "expected_answer": "No COD for gift cards and no points earned on gift-card purchases.",
+    "source_documents": [
+      "07_payment_policy.pdf",
+      "09_gift_card_policy.pdf",
+      "10_loyalty_policy.pdf"
+    ],
+    "policy_ids": [
+      "PAY-01",
+      "PRO-03"
+    ]
+  },
+  {
+    "id": "X-07",
+    "type": "cross_document",
+    "question": "I deleted my account but I still have an open bank dispute. Can I expect all invoices and dispute records to disappear in 30 days?",
+    "expected_answer": "No. Profile data is normally deleted or anonymized within 30 calendar days of verification, but invoice records remain for 8 years and relevant open-dispute records may remain until resolution.",
+    "source_documents": [
+      "12_privacy_policy.pdf",
+      "14_customer_support_policy.pdf"
+    ],
+    "policy_ids": [
+      "PRI-02",
+      "SUP-03"
+    ]
+  },
+  {
+    "id": "X-08",
+    "type": "cross_document",
+    "question": "I received opened electronics with a verified manufacturing defect on day 6. Does the seal rule prevent a replacement?",
+    "expected_answer": "No. The factory seal rule applies to change-of-mind returns; a verified manufacturing defect reported within 7 calendar days qualifies for free replacement.",
+    "source_documents": [
+      "04_return_policy.pdf",
+      "11_warranty_policy.pdf"
+    ],
+    "policy_ids": [
+      "RET-01",
+      "WAR-01"
+    ]
+  },
+  {
+    "id": "X-09",
+    "type": "unanswerable",
+    "question": "What is the maximum number of login attempts before account lockout?",
+    "expected_answer": "Not specified in the policy corpus.",
+    "source_documents": [],
+    "policy_ids": []
+  },
+  {
+    "id": "X-10",
+    "type": "unanswerable",
+    "question": "What is the address of the ShopHarbor warehouse?",
+    "expected_answer": "Not specified in the policy corpus.",
+    "source_documents": [],
+    "policy_ids": []
+  },
+  {
+    "id": "X-11",
+    "type": "unanswerable",
+    "question": "What is the exact date of the next HarborPlus price increase?",
+    "expected_answer": "Not specified in the policy corpus.",
+    "source_documents": [],
+    "policy_ids": []
+  }
+]

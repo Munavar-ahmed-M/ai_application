@@ -2,7 +2,7 @@ import { generateEmbedding } from "#src/services/embedding.service.js";
 import { index } from "#src/config/pinecone.js";
 import { keywordSearch } from "#src/services/bm25.service.js";
 import { reciprocalRankFusion } from "#src/services/fusion.service.js";
-
+import { rerankDocuments } from "#src/services/reranker.service.js";
 import "dotenv/config";
 
 const THRESHOLD = Number(process.env.SIMILARITY_THRESHOLD ?? 0.6);
@@ -13,7 +13,9 @@ const KEYWORD_TOP_K = Number(process.env.KEYWORD_TOP_K ?? 10);
 
 const FINAL_TOP_K = Number(process.env.RETRIEVAL_TOP_K ?? 5);
 
-// 1. Semantic search
+const RRF_TOP_K = Number(process.env.RRF_TOP_K ?? 10);
+
+// Semantic search
 export async function semanticSearch(question) {
   const embedding = await generateEmbedding(question, true);
 
@@ -43,31 +45,33 @@ export async function semanticSearch(question) {
     .sort((a, b) => b.score - a.score);
 }
 
-// 2. Hybrid search
+// Hybrid search
 export async function retrieveContext(question) {
+  // 1. Hybrid search
   const [semanticResults, keywordResults] = await Promise.all([
     semanticSearch(question),
     keywordSearch(question, KEYWORD_TOP_K),
   ]);
 
-  // 3. Combine results
-  const finalResults = reciprocalRankFusion(
+  // 2. RRF
+  const candidates = reciprocalRankFusion(
     semanticResults,
     keywordResults,
-    FINAL_TOP_K,
+    RRF_TOP_K,
   );
+  // 3. Cross-encoder reranking
+  const finalResults = await rerankDocuments(question, candidates, FINAL_TOP_K);
 
-  console.log("Semantic matches:", semanticResults.length);
-  console.log("Keyword matches:", keywordResults.length);
-  console.log("Final matches:", finalResults.length);
+  console.log("RRF candidates:", candidates.length);
+  console.log("Reranked chunks:", finalResults.length);
 
   console.table(
     finalResults.map((chunk) => ({
       source: chunk.source,
-      page: chunk.page,
       semantic: chunk.semanticScore,
       bm25: chunk.bm25Score,
       fusion: chunk.fusionScore,
+      rerank: chunk.rerankScore,
     })),
   );
 
